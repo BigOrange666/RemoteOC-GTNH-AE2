@@ -1,3 +1,5 @@
+import { DEFAULT_ASSET_VERSION, resolveAssetVersion } from './assetVersion.js';
+
 function Setting() {
     this.defaultConfigItems = [
         { type: 'title', title: '后端设置'},
@@ -13,6 +15,23 @@ function Setting() {
         { name: '启用任务数据压缩', field: 'useTaskGzip', type: 'checkbox', tooltip: '选择此选项后，返回压缩后的任务结果数据<br/>可能会增加计算负担<br/>当任务结果数据量较大时，建议开启此选项', defaultValue: false },
         { name: '启用物品数据压缩', field: 'useGzip', type: 'checkbox', tooltip: '选择此选项后，会请求压缩后的物品数据文件（包含物品中文名等）<br/>可以大幅度减少请求时间，但可能会增加计算负担<br/>当你的代理服务器(例如nginx)启用了gzip压缩，请关闭此选项', defaultValue: false },
         { name: '自定义数据源', field: 'resourceUrl', type: 'input', placeholder: '数据文件的URL地址目录，用于加载物品数据', defaultValue: '' },
+        {
+            name: '数据文件版本',
+            field: 'assetVersion',
+            type: 'input',
+            placeholder: `默认 ${DEFAULT_ASSET_VERSION}；也可填写 GTNH280`,
+            defaultValue: DEFAULT_ASSET_VERSION,
+            // 数据文件命名规则固定为 items_GTNH<key>.json / fluids_GTNH<key>.json
+            validate: (value) => resolveAssetVersion(value).error,
+            trim: true,
+            describe: (value) => {
+                const resolved = resolveAssetVersion(value);
+                if (!resolved.valid) return '';
+                const suffix = resolved.mode === 'default' ? '（默认值）' : '';
+                return `将请求 items_GTNH${resolved.key}.json / fluids_GTNH${resolved.key}.json${suffix}；开启压缩后为 .json.gz`;
+            },
+            tooltip: "按 GTNH 版本号（如 2.8.0 -> GTNH280）或直接填写文件名中的 key（如 GTNH280）定位数据文件<br/>仓库内置数据仍为 GTNH 2.8.0；填写其他版本时需自行提供对应文件，否则会加载失败",
+        },
     ];
 }
 

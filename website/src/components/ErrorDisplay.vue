@@ -10,7 +10,7 @@
                 <el-space direction="vertical" :size="16">
                     <el-text class="error-title" size="large">数据加载失败</el-text>
                     <el-text class="error-message" type="danger">{{ errorMessage }}</el-text>
-                    <el-text class="error-hint" type="info">请检查数据源是否正确配置</el-text>
+                    <el-text class="error-hint" type="info">请检查数据源与数据文件版本是否正确配置</el-text>
                 </el-space>
             </template>
             <el-button type="primary" @click="handleRefresh">

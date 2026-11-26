@@ -53,6 +53,9 @@ local me = {
         requested.details = details
         requested.stackType = stackType
         if stackType == "fluid" then
+            if details.name == "invalid:fluid" then
+                error("Invalid fluid name: " .. details.name)
+            end
             return craftable({name = details.name, label = "Water", amount = 0, size = 0})
         end
         -- Like the typed parser, ignore label and select the first matching variant.
@@ -128,6 +131,19 @@ local fluidAutoResult = ae.requestFluid("water", 4000)
 assert(fluidAutoResult.message == "success")
 assert(requested.stackType == "fluid" and requested.amount == 4000)
 assert(fluidAutoResult.data.stack.stackType == "fluid")
+
+-- 流体参数边界：无效名称和查询异常都应返回友好结果而不是抛错。
+assert(ae.requestFluid(nil, 1000).message == "流体信息为空")
+assert(ae.requestFluid("", 1000).message == "流体名称无效")
+local invalidResult = ae.requestFluid("invalid:fluid", 1000)
+assert(invalidResult.message:find("查询合成配方失败", 1, true), "invalid fluid lookups must not raise")
+assert(invalidResult.message:find("Invalid fluid name", 1, true), "underlying query error should be preserved")
+
+for _, badAmount in ipairs({0, -1, 1.5}) do
+    assert(ae.requestFluid("water", badAmount).message == "流体数量必须是正整数（单位 mB）")
+end
+assert(ae.requestItem("minecraft:stone", 0, 0).message == "物品数量必须大于 0")
+assert(ae.requestFluid("water", "4000").message == "success", "numeric strings are still accepted")
 
 local craftables = ae.getAllCraftables().data
 assert(#craftables == 4)

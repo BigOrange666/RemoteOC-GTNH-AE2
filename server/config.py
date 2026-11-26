@@ -154,7 +154,7 @@ trigger_config = {
                         "field": "stack_type",
                         "type": "str",
                         "default": "item",
-                        "description": "AE2存储类型",
+                        "description": "AE2存储类型（item/fluid/essentia）",
                     },
                     {
                         "field": "item_damage",
@@ -255,7 +255,7 @@ timer_config = {
                         "field": "stack_type",
                         "type": "str",
                         "default": "item",
-                        "description": "AE2存储类型",
+                        "description": "AE2存储类型（item/fluid/essentia）",
                     },
                     {
                         "field": "item_damage",
@@ -315,7 +315,7 @@ timer_config = {
                         "field": "stack_type",
                         "type": "str",
                         "default": "item",
-                        "description": "AE2存储类型",
+                        "description": "AE2存储类型（item/fluid/essentia）",
                     },
                     {
                         "field": "item_damage",

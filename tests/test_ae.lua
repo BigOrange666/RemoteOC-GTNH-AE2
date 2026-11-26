@@ -1,8 +1,12 @@
 local requested = {}
 local fluidQueries = 0
+local essentiaQueries = 0
 local dropName = "ae2fc:fluid_drop"
 local recipes
 local cpus = {}
+local essentiaStacks = {
+    {name = "aer", label = "Aer", amount = 64, size = 64, isCraftable = true},
+}
 
 local function matches(stack, filter)
     for key, value in pairs(filter or {}) do
@@ -38,6 +42,7 @@ recipes = {
     craftable({name = "water", label = "Water", amount = 0, size = 0}),
     craftable({name = dropName, label = "Water Drop", damage = 0, size = 0}),
     craftable({name = dropName, label = "Lava Drop", damage = 0, size = 0}),
+    craftable({name = "aer", label = "Aer", amount = 0, size = 0}),
 }
 
 local me = {
@@ -49,9 +54,26 @@ local me = {
         fluidQueries = fluidQueries + 1
         return {{name = "water", label = "Water", amount = 1000, size = 1000, isCraftable = true}}
     end,
+    getEssentiaInNetwork = function(filter)
+        essentiaQueries = essentiaQueries + 1
+        local name = filter
+        if type(filter) == "table" then name = filter.name end
+        local result = {}
+        for _, stack in ipairs(essentiaStacks) do
+            if name == nil or stack.name == name then table.insert(result, stack) end
+        end
+        return result
+    end,
     getCraftable = function(details, stackType)
         requested.details = details
         requested.stackType = stackType
+        if stackType == "essentia" then
+            -- 与 AE 一致：未知要素名会抛异常，由调用方 pcall 处理。
+            if details.name == "aer" then
+                return craftable({name = "aer", label = "Aer", amount = 0, size = 0})
+            end
+            error("aspect not found")
+        end
         if stackType == "fluid" then
             return craftable({name = details.name, label = "Water", amount = 0, size = 0})
         end
@@ -81,21 +103,25 @@ package.preload["lib.base64"] = function() return {encode = function(value) retu
 dofile("client/plugins/ae.lua")
 
 local all = ae.getAllItems().data
-assert(#all == 2, "items and native fluids should be returned together")
+assert(#all == 3, "items, native fluids and essentia should be returned together")
 assert(all[1].stackType == "item")
 assert(all[2].stackType == "fluid")
+assert(all[3].stackType == "essentia" and all[3].name == "aer")
 
 local simple = ae.getAllSilempleItems().data
-assert(#simple == 2)
+assert(#simple == 3)
 assert(simple[2].name == "water" and simple[2].stackType == "fluid")
+assert(simple[3].name == "aer" and simple[3].stackType == "essentia")
 
 for _, query in ipairs({ae.getAllItems, ae.getAllSilempleItems}) do
     local before = fluidQueries
+    local beforeEssentia = essentiaQueries
     local filtered = query({name = "minecraft:stone"}).data
     assert(#filtered == 1 and filtered[1].stackType == "item")
     assert(#query({name = "missing:item"}).data == 0)
     assert(#query({}).data == 1, "an explicit item filter should return only items")
     assert(fluidQueries == before, "filtered item queries must not fetch native fluids")
+    assert(essentiaQueries == beforeEssentia, "filtered item queries must not fetch essentia")
 end
 
 local itemResult = ae.requestItem("minecraft:stone", 0, 12)
@@ -129,9 +155,25 @@ assert(fluidAutoResult.message == "success")
 assert(requested.stackType == "fluid" and requested.amount == 4000)
 assert(fluidAutoResult.data.stack.stackType == "fluid")
 
+local essentiaList = ae.getAllEssentia()
+assert(essentiaList.message == "success" and #essentiaList.data == 1)
+assert(essentiaList.data[1].name == "aer" and essentiaList.data[1].stackType == "essentia")
+assert(#ae.getAllEssentia("aer").data == 1)
+assert(#ae.getAllEssentia("ignis").data == 0)
+
+local essentiaResult = ae.requestEssentia("aer", 8)
+assert(essentiaResult.message == "success", "essentia should be requestable")
+assert(requested.stackType == "essentia" and requested.amount == 8)
+assert(essentiaResult.data.stack.stackType == "essentia")
+assert(ae.requestEssentia("", 8).message == "源质信息为空")
+local badEssentia = ae.requestEssentia("missing", 8)
+assert(string.find(badEssentia.message, "源质下单失败", 1, true),
+    "invalid aspect names should produce a readable error instead of crashing")
+
 local craftables = ae.getAllCraftables().data
-assert(#craftables == 4)
+assert(#craftables == 5)
 assert(craftables[1].stackType == "item")
 assert(craftables[2].stackType == "fluid")
+assert(craftables[5].name == "aer" and craftables[5].stackType == "essentia")
 
 print("test_ae.lua: ok")

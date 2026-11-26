@@ -5,8 +5,8 @@
                 <div v-if="isMobile" class="control-bar">
                     <div class="segmented-container">
                         <el-segmented v-model="showCraft" :options="['全部', '可下单']" size="default" />
-                        <el-segmented class="liquid-segmented" v-model="showLiquid" :options="['全部', '物品', '液体']"
-                            size="default" />
+                        <el-segmented class="liquid-segmented" v-model="showLiquid"
+                            :options="['全部', '物品', '液体', '源质']" size="default" />
                     </div>
                     <div class="search-container">
                         <el-input v-model="searchText" class="item-search" placeholder="请输入信息以查询">
@@ -29,8 +29,8 @@
                 <div v-else class="control-bar">
                     <div style="display: flex;">
                         <el-segmented v-model="showCraft" :options="['全部', '可下单']" size="default" />
-                        <el-segmented style="margin: 0 16px;" v-model="showLiquid" :options="['全部', '物品', '液体']"
-                            size="default" />
+                        <el-segmented style="margin: 0 16px;" v-model="showLiquid"
+                            :options="['全部', '物品', '液体', '源质']" size="default" />
                         <el-input v-model="searchText" class="item-search" placeholder="请输入信息以查询">
                             <template #suffix>
                                 <el-icon class="el-input__icon">
@@ -75,7 +75,8 @@
                             <div class="item-info">
                                 <div class="ellipsis" :title="item.title" v-html="parseLineColorCode(item.title)"></div>
                                 <div class="words" :title="item.label" v-html="parseLineColorCode(item.label)"></div>
-                                <div class="words">{{ item.data.stackType === 'fluid' ? '数量 (mB):' : '数量:' }}
+                                <div class="words">{{ item.data.stackType === 'fluid' ? '数量 (mB):'
+                                    : item.data.stackType === 'essentia' ? '源质数量:' : '数量:' }}
                                     <NumberFormat :number="item.size" />
                                 </div>
                                 <div v-if="item.isCraftable"><el-tag size="small" type="success">可合成</el-tag></div>
@@ -399,9 +400,11 @@ export default {
                 filteredItems = filteredItems.filter(item => item.isCraftable);
             }
             if (this.showLiquid === "物品") {
-                filteredItems = filteredItems.filter(item => !itemUtil.isFluid(item.data));
+                filteredItems = filteredItems.filter(item => !itemUtil.isFluid(item.data) && !itemUtil.isEssentia(item.data));
             } else if (this.showLiquid === "液体") {
                 filteredItems = filteredItems.filter(item => itemUtil.isFluid(item.data));
+            } else if (this.showLiquid === "源质") {
+                filteredItems = filteredItems.filter(item => itemUtil.isEssentia(item.data));
             }
 
             if (this.searchText) {

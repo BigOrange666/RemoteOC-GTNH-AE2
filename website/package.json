@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite --port 80 --host 0.0.0.0",
     "build": "vite build",
+    "check:fluid-icons": "node scripts/check-cpus-fluid-icons.mjs",
     "preview": "vite preview"
   },
   "dependencies": {

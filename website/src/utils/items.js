@@ -1,5 +1,6 @@
 import axios from "axios";
 import Setting from '@/utils/setting';
+import { DEFAULT_ASSET_VERSION, buildAssetUrl } from '@/utils/assetVersion';
 
 
 const itemUtil = {
@@ -8,88 +9,75 @@ const itemUtil = {
     version: "2.9.0-beta-3",
     // The bundled lookup database is only used for translated names and icons.
     // Unknown 2.9 entries fall back to the live label returned by OpenComputers.
-    assetVersion: "2.8.0",
+    itemsUrl: "",
+    fluidsUrl: "",
 
-    getAssetVersionKey() {
-        return this.assetVersion.replace(/\./g, "");
+    getAssetVersionInput() {
+        const configured = Setting.get("assetVersion");
+        if (configured === undefined || configured === null || configured === "") {
+            return DEFAULT_ASSET_VERSION;
+        }
+        return configured;
     },
 
-    loadWithProgress(url, progressCallback) {
-        axios.get(url, {
+    loadAsset(file, progressCallback) {
+        const dataKey = file === "fluids" ? "fluids" : "items";
+        const urlKey = file === "fluids" ? "fluidsUrl" : "itemsUrl";
+        if (this[dataKey]) {
+            if (progressCallback) progressCallback(100);
+            return;
+        }
+
+        const target = buildAssetUrl({
+            resourceUrl: Setting.get("resourceUrl"),
+            version: this.getAssetVersionInput(),
+            useGzip: Setting.get("useGzip"),
+            file: dataKey,
+        });
+        this[urlKey] = target.url;
+
+        if (!target.valid) {
+            // 配置非法，不发起请求，错误信息由调用方展示。
+            console.error(`Invalid assetVersion setting when loading ${file}: ${target.error}`);
+            if (progressCallback) progressCallback(-1, { url: "", error: target.error, configError: true });
+            return;
+        }
+
+        axios.get(target.url, {
             onDownloadProgress: (event) => {
                 if (event.lengthComputable) {
-                    const percentCompleted = Math.round(
-                        (event.loaded / event.total) * 100
-                    );
-                    progressCallback(percentCompleted);
+                    const percentCompleted = Math.min(99, Math.round((event.loaded / event.total) * 100));
+                    if (progressCallback) progressCallback(percentCompleted);  // 更新进度
                 }
             },
         }).then((res) => {
-
-            progressCallback(100);
+            // 响应码判断
+            if (res.status !== 200) {
+                console.error(`Error loading ${file}: ${res.status}`);
+                if (progressCallback) progressCallback(-1, { url: target.url, error: `HTTP ${res.status}` });
+                return;
+            }
+            if (!res.data || typeof res.data !== "object" || Array.isArray(res.data)) {
+                console.error(`Error loading ${file}: unexpected response body`);
+                if (progressCallback) progressCallback(-1, { url: target.url, error: "响应不是有效的 JSON 对象" });
+                return;
+            }
+            this[dataKey] = res.data;
+            if (progressCallback) progressCallback(100);
+        }).catch((error) => {
+            const status = error && error.response && error.response.status;
+            const reason = status ? `HTTP ${status}` : ((error && error.message) || "网络错误");
+            console.error(`Error loading ${file}:`, error);
+            if (progressCallback) progressCallback(-1, { url: target.url, error: reason });
         });
     },
 
     loadItems(progressCallback) {
-        if (!this.items) {
-            let url = (Setting.get("resourceUrl")) + `/items_GTNH${this.getAssetVersionKey()}.json`;
-            if (Setting.get("useGzip")) {
-                url += ".gz";
-            }
-            axios.get(url, {
-                onDownloadProgress: (event) => {
-                    if (event.lengthComputable) {
-                        const percentCompleted = Math.round((event.loaded / event.total) * 100);
-                        if(progressCallback) progressCallback(percentCompleted);  // 更新进度
-                    }
-                },
-            }).then((res) => {
-                // 响应码判断
-                if (res.status === 200) {
-                    this.items = res.data;
-                    if(progressCallback) progressCallback(100);
-                } else {
-                    console.error(`Error loading items: ${res.status}`);
-                    if(progressCallback) progressCallback(-1);
-                }
-            }).catch((error) => {
-                console.error("Error loading items:", error);
-                if(progressCallback) progressCallback(-1);
-            });
-        } else {
-            if(progressCallback) progressCallback(100);
-        }
+        this.loadAsset("items", progressCallback);
     },
 
     loadFluids(progressCallback) {
-        if (!this.fluids) {
-            let url = (Setting.get("resourceUrl")) + `/fluids_GTNH${this.getAssetVersionKey()}.json`;
-            if (Setting.get("useGzip")) {
-                url += ".gz";
-            }
-            axios.get(url, {
-                onDownloadProgress: (event) => {
-                    if (event.lengthComputable) {
-                        const percentCompleted = Math.round((event.loaded / event.total) * 100);
-                        if(progressCallback) progressCallback(percentCompleted);
-                    }
-                },
-            }).then((res) => {
-                // 响应码判断
-                if (res.status === 200) {
-                    this.fluids = res.data;
-                    if(progressCallback) progressCallback(100);
-                } else {
-                    console.error(`Error loading fluids: ${res.status}`);
-                    if(progressCallback) progressCallback(-1);
-                }
-            }).catch((error) => {
-                console.error("Error loading fluids:", error);
-                if(progressCallback) progressCallback(-1);
-            });
-        } else {
-            if(progressCallback) progressCallback(100);
-        }
+        this.loadAsset("fluids", progressCallback);
     },
 
     isItem: (obj) => {

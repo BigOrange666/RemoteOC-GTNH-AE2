@@ -139,12 +139,8 @@ export default {
             let fluidsLoaded = false;
             this.showProgress = true;
 
-            const resourceUrl = Setting.get("resourceUrl");
-            const useGzip = Setting.get("useGzip");
-            const version = itemUtil.getAssetVersionKey();
-
             // 加载 items 数据
-            itemUtil.loadItems((percent) => {
+            itemUtil.loadItems((percent, detail) => {
                 console.log(`Items JSON loading: ${percent}%`);
                 this.itemProgress = percent / 2;
                 if (percent === 100) {
@@ -155,18 +151,17 @@ export default {
                         this.showProgress = false;
                     }
                 } else if (percent === -1) {
-                    const itemsUrl = `${resourceUrl}/items_GTNH${version}.json${useGzip ? '.gz' : ''}`;
-                    this.errorMessage = `加载 items 数据失败，数据源：${itemsUrl}`;
+                    this.errorMessage = this.buildAssetErrorMessage("items", detail);
                     this.loadError = true;
                     this.isDataLoaded = true;
                     this.loadingInstance.close();
                     this.showProgress = false;
-                    ElMessage.error("加载 items 数据失败！");
+                    this.showAssetErrorToast();
                 }
             });
 
             // 加载 fluids 数据
-            itemUtil.loadFluids((percent) => {
+            itemUtil.loadFluids((percent, detail) => {
                 console.log(`Fluids JSON loading: ${percent}%`);
                 this.fluidsProgress = percent / 2;
                 if (percent === 100) {
@@ -177,15 +172,34 @@ export default {
                         this.showProgress = false;
                     }
                 } else if (percent === -1) {
-                    const fluidsUrl = `${resourceUrl}/fluids_GTNH${version}.json${useGzip ? '.gz' : ''}`;
-                    this.errorMessage = `加载 fluids 数据失败，数据源：${fluidsUrl}`;
+                    this.errorMessage = this.buildAssetErrorMessage("fluids", detail);
                     this.loadError = true;
                     this.isDataLoaded = true;
                     this.loadingInstance.close();
                     this.showProgress = false;
-                    ElMessage.error("加载 fluids 数据失败！");
+                    this.showAssetErrorToast();
                 }
             });
+        },
+        showAssetErrorToast() {
+            ElMessage({
+                type: "error",
+                message: this.errorMessage,
+                duration: 6000,
+                showClose: true,
+            });
+        },
+        buildAssetErrorMessage(kind, detail) {
+            const name = kind === "fluids" ? "fluids" : "items";
+            const info = detail || {};
+            if (info.configError) {
+                return `${name} 数据版本设置无效：${info.error}；未发起请求`;
+            }
+            const requestedUrl = info.url
+                || (name === "fluids" ? itemUtil.fluidsUrl : itemUtil.itemsUrl)
+                || "未知";
+            const reason = info.error ? `（${info.error}）` : "";
+            return `加载 ${name} 数据失败${reason}，实际请求：${requestedUrl}`;
         },
     },
 };

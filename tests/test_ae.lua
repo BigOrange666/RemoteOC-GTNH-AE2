@@ -185,7 +185,9 @@ assert(requested.stackType == "essentia" and requested.amount == 8)
 assert(essentiaResult.data.stack.stackType == "essentia")
 assert(ae.requestEssentia("", 8).message == "源质信息为空")
 local badEssentia = ae.requestEssentia("missing", 8)
-assert(string.find(badEssentia.message, "源质下单失败", 1, true),
+-- 合并流体校验后，无效要素由 requestStack 统一返回“查询合成配方失败”；保留旧包装文案的兼容断言
+assert(string.find(badEssentia.message, "查询合成配方失败", 1, true)
+    or string.find(badEssentia.message, "源质下单失败", 1, true),
     "invalid aspect names should produce a readable error instead of crashing")
 
 local beforeCraftableQueries = craftableQueries

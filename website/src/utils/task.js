@@ -1,6 +1,7 @@
 import Requests from './requests';
 import { ElMessage, ElNotification } from 'element-plus';
 import Setting from '@/utils/setting';
+import { normalizeOrderAmount } from '@/utils/validation';
 import pako from "pako";
 
 
@@ -196,12 +197,13 @@ const localTask = {
 const createCraftTask = (stackType, itemName, itemDamage, amount = 1, cpuName, label, callback, cpuCallback) => {
     let command = undefined;
     const luaString = (value) => JSON.stringify(String(value));
-    const requestedAmount = Number(amount);
+    const amountCheck = normalizeOrderAmount(amount, stackType);
 
-    if (!Number.isFinite(requestedAmount) || requestedAmount <= 0) {
-        ElMessage.error('下单数量必须是正数');
-        return;
+    if (!amountCheck.valid) {
+        ElMessage.error(amountCheck.message);
+        return false;
     }
+    const requestedAmount = amountCheck.amount;
 
     if (stackType === 'fluid') {
         command = cpuName
@@ -211,7 +213,7 @@ const createCraftTask = (stackType, itemName, itemDamage, amount = 1, cpuName, l
         const requestedDamage = Number(itemDamage ?? 0);
         if (!Number.isFinite(requestedDamage)) {
             ElMessage.error('物品 damage 无效');
-            return;
+            return false;
         }
         const cpuArgument = cpuName ? luaString(cpuName) : 'nil';
         const labelArgument = label ? `, ${luaString(label)}` : '';
@@ -290,6 +292,8 @@ const createCraftTask = (stackType, itemName, itemDamage, amount = 1, cpuName, l
             }
         }, 1000, createPollingController());
     });
+
+    return true;
 }
 
 /**

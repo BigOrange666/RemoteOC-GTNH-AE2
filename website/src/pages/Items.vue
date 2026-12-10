@@ -134,7 +134,8 @@
         <el-dialog v-model="showCraftDialog" :title="craftDialogTitle" class="craft-dialog" align-center>
             <el-form :model="craft">
                 <el-form-item label="下单数量">
-                    <el-input v-model="craft.amount" type="number" placeholder="请输入下单数量" />
+                    <el-input v-model="craft.amount" type="number" min="1" step="1"
+                        :placeholder="craft.stackType === 'fluid' ? '请输入流体数量（正整数，单位 mB）' : '请输入下单数量'" />
                 </el-form-item>
                 <el-form-item label="选择CPU">
                     <div style="width: 100%; display: flex; justify-content: space-between;">
@@ -385,13 +386,17 @@ export default {
             let stackType = this.craft.stackType;
             this.craft.btnLoading = true;
             console.log("craft：", stackType, name, damage, amount, cpuName, label)
-            createCraftTask(stackType, name, damage, amount, cpuName, label, (data) => {
+            const submitted = createCraftTask(stackType, name, damage, amount, cpuName, label, (data) => {
                 this.craft.btnLoading = false;
                 this.showCraftDialog = false;
             }, (cpuResult) => {
                 console.log(cpuResult)
                 bus.emit('refreshCpuList', cpuResult);
             });
+            // 校验失败时保持弹窗打开，并恢复按钮状态以便修改数量。
+            if (!submitted) {
+                this.craft.btnLoading = false;
+            }
         },
         updateShowItems() {
             let filteredItems = this.items;

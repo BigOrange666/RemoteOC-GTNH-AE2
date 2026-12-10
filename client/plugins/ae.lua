@@ -163,22 +163,48 @@ function ae.getCpuDetail(cpuName)
     return { message = "no cpus" }
 end
 
+local function queryCraftable(details, stackType)
+    -- AE2 对无效流体名可能直接抛错，这里统一转成可上报的错误信息。
+    local ok, craftable = pcall(function()
+        return me.getCraftable(details, stackType)
+    end)
+    if not ok then
+        return nil, tostring(craftable)
+    end
+    return craftable, nil
+end
+
 local function requestStack(stackType, details, amount, cpuName)
-    local craftable
+    amount = amount == nil and 1 or tonumber(amount)
+    if stackType == FLUID_STACK then
+        if not amount or amount <= 0 or amount % 1 ~= 0 then
+            return { message = "流体数量必须是正整数（单位 mB）" }
+        end
+    elseif not amount or amount <= 0 then
+        return { message = "物品数量必须大于 0" }
+    end
+
+    local craftable, queryError
     if stackType ~= ITEM_STACK or not details.label then
-        craftable = me.getCraftable(details, stackType)
+        craftable, queryError = queryCraftable(details, stackType)
+        if queryError then
+            return { message = "查询合成配方失败：" .. queryError }
+        end
     end
     if stackType == ITEM_STACK and not craftable then
         -- Filtered lookup preserves labels and finds NBT outputs without a tag in details.
-        local craftables = me.getCraftables(details)
+        local ok, craftables = pcall(function()
+            return me.getCraftables(details)
+        end)
+        if not ok then
+            return { message = "查询合成配方失败：" .. tostring(craftables) }
+        end
         craftable = craftables and craftables[1]
     end
 
     if not craftable then
         return { message = "没有找到指定的合成配方" }
     end
-
-    amount = amount or 1
 
 
     local result
@@ -230,6 +256,9 @@ end
 function ae.requestFluid(name, amount, cpuName)
     if not name then
         return { message = "流体信息为空" }
+    end
+    if type(name) ~= "string" or name == "" then
+        return { message = "流体名称无效" }
     end
     return requestStack(FLUID_STACK, { name = name }, amount, cpuName)
 end

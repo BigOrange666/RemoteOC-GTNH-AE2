@@ -21,10 +21,10 @@
             </el-link>
         </el-descriptions-item>
         <el-descriptions-item label="接口文档">
-            <el-link :href="backendUrl ? `${backendUrl}/docs` : '#'" target="_blank"
-                :underline="false">
-                {{ backendUrl ? `${backendUrl}/docs` : '-' }}
+            <el-link v-if="docsUrl" :href="docsUrl" target="_blank" :underline="false">
+                {{ docsUrl }}
             </el-link>
+            <span v-else>-</span>
         </el-descriptions-item>
         <el-descriptions-item label="许可信息">MIT license</el-descriptions-item>
     </el-descriptions>
@@ -39,15 +39,15 @@
 
 <script>
 import { inject } from 'vue';
-import Setting from '@/utils/setting';
 import Requests from '@/utils/requests';
+import { getDocsUrl } from '@/utils/backend';
 
 export default {
     name: 'Info',
     data() {
         return {
             loading: false,
-            backendUrl: Setting.get('backendUrl'),
+            docsUrl: getDocsUrl(),
             version: __VERSION__,
             meta: {
                 version: "-",
@@ -70,10 +70,6 @@ export default {
     methods: {
         async getMeta() {
             try {
-                if (!this.backendUrl) {
-                    this.$message.warning('后端地址未配置');
-                    return;
-                }
                 this.loading = true;
                 const response = await Requests.get('/api/info/meta');
                 const data = response.data;
@@ -93,10 +89,6 @@ export default {
         },
         async getClients() {
             try {
-                if (!this.backendUrl) {
-                    this.$message.warning('后端地址未配置');
-                    return;
-                }
                 this.client.loading = true;
                 const response = await Requests.get('/api/info/devices');
                 const data = response.data;

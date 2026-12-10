@@ -1,7 +1,7 @@
 function Setting() {
     this.defaultConfigItems = [
         { type: 'title', title: '后端设置'},
-        { name: '服务端地址', field: 'backendUrl', type: 'input', placeholder: 'Backend URL', defaultValue: '' },
+        { name: '服务端地址', field: 'backendUrl', type: 'input', placeholder: '留空则与当前网页同源', defaultValue: '', trim: true, describe: (value) => value && String(value).trim() ? '' : '留空时请求当前网页所在的站点，由站点反向代理转发到后端' },
         { name: '服务端令牌', field: 'token', type: 'password', placeholder: 'Token', defaultValue: '' },
         { type: 'title', title: '基础设置'},
         { name: '页面标题', field: 'pageTitle', type: 'input', placeholder: 'Title', defaultValue: 'GTNH赛博监工' },

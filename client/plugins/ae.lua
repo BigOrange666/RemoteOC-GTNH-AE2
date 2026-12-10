@@ -12,6 +12,9 @@ elseif component.isAvailable("me_controller") then
     me = component.me_controller
 elseif component.isAvailable("me_interface") then
     me = component.me_interface
+elseif component.isAvailable("fluid_interface") then
+    -- AE2FC 的流体/二合一接口：同样实现了 AE 网络的查询与合成方法
+    me = component.fluid_interface
 else
     error("未找到 AE 网络")
 end
@@ -334,20 +337,20 @@ function ae.getAllCraftables()
     local craftables = me.getCraftables()
     if not craftables then return { message = "not craftables" } end
 
-    -- 源质与流体的堆字段相同（name/label/amount/size），只能通过 AE 的 stack type 探测区分。
-    local essentiaCache = {}
+    -- 一次性取网络中的源质名单，用成员判断代替逐个 getCraftable 探测：
+    -- 逐条探测在条目多时会让 getAllCraftables 卡住数分钟。
+    local essentiaNames = {}
+    for _, stack in pairs(fetchEssentia() or {}) do
+        if stack.name then
+            essentiaNames[stack.name] = true
+        end
+    end
+
     local function resolveStackType(stack)
         local stackType = inferStackType(stack)
-        if stackType ~= FLUID_STACK or not stack.name then return stackType end
-        local cached = essentiaCache[stack.name]
-        if cached == nil then
-            local ok, craftable = pcall(function()
-                return me.getCraftable({ name = stack.name }, ESSENTIA_STACK)
-            end)
-            cached = ok and craftable ~= nil
-            essentiaCache[stack.name] = cached
+        if stackType == FLUID_STACK and stack.name and essentiaNames[stack.name] then
+            return ESSENTIA_STACK
         end
-        if cached then return ESSENTIA_STACK end
         return stackType
     end
 

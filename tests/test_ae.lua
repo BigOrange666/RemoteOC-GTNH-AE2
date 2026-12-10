@@ -1,6 +1,7 @@
 local requested = {}
 local fluidQueries = 0
 local essentiaQueries = 0
+local craftableQueries = 0
 local dropName = "ae2fc:fluid_drop"
 local recipes
 local cpus = {}
@@ -65,6 +66,7 @@ local me = {
         return result
     end,
     getCraftable = function(details, stackType)
+        craftableQueries = craftableQueries + 1
         requested.details = details
         requested.stackType = stackType
         if stackType == "essentia" then
@@ -170,10 +172,13 @@ local badEssentia = ae.requestEssentia("missing", 8)
 assert(string.find(badEssentia.message, "源质下单失败", 1, true),
     "invalid aspect names should produce a readable error instead of crashing")
 
+local beforeCraftableQueries = craftableQueries
 local craftables = ae.getAllCraftables().data
 assert(#craftables == 5)
 assert(craftables[1].stackType == "item")
 assert(craftables[2].stackType == "fluid")
 assert(craftables[5].name == "aer" and craftables[5].stackType == "essentia")
+-- 分类只应查一次源质名单，不能对每个条目单独 getCraftable（否则会卡住数分钟）
+assert(craftableQueries == beforeCraftableQueries, "getAllCraftables must not probe getCraftable per entry")
 
 print("test_ae.lua: ok")

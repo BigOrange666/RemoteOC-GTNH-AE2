@@ -1,6 +1,7 @@
 import axios from "axios";
 import Setting from '@/utils/setting';
 import { DEFAULT_ASSET_VERSION, buildAssetUrl } from '@/utils/assetVersion';
+import { fallbackLabel, getItemEntry } from '@/utils/itemLookup.mjs';
 
 
 const itemUtil = {
@@ -89,27 +90,23 @@ const itemUtil = {
     },
 
     getItem(obj) {
-        if (this.isItem(obj)) {
-            const items = this.items;
-            let name = obj["name"];
-            if (!items[name]) {
-                name = name.replaceAll("|", "_");
-                if (!items[name]) return null;
-            }
-            let damage = (obj["damage"] ? obj["damage"] : 0) + "";
-            let item = items[name][damage];
-            return item ? item : items[name]["0"];
-        }
-        return null;
+        if (!this.isItem(obj)) return null;
+        // 只按真实 metadata 精确匹配数据库。未收录的 metadata 返回 null，
+        // 不再回退到 metadata 0，避免 GTNH 升级后新 metadata 显示成错误物品；
+        // 调用方会使用客户端上报的真实 label 与默认图标兜底。
+        return getItemEntry(this.items, obj["name"], obj["damage"]);
     },
 
     getName(item, originItem, data) {
+        if (!originItem) return "";
+        // 数据库未收录时使用客户端上报的真实 label，label 缺失时退回 name:damage。
+        const label = fallbackLabel(originItem);
         if (originItem.stackType === "fluid") {
             const fluid = this.fluids && this.fluids[originItem.name];
-            return fluid && fluid.zh ? fluid.zh : originItem.label;
+            return fluid && fluid.zh ? fluid.zh : label;
         }
         if (item) {
-            let name = item && item.zh ? item.zh : originItem.label;
+            let name = item && item.zh ? item.zh : label;
             if (originItem.name === "ae2fc:fluid_drop") {
                 if (data && data.tag) {
                     try {
@@ -118,10 +115,10 @@ const itemUtil = {
                         let fluids = this.fluids;
                         name = fluids[fluidId].zh;
                     } catch (err) {
-                        name = originItem.label.replace("drop of ", "");
+                        name = label.replace("drop of ", "");
                     }
                 } else {
-                    name = originItem.label.replace("drop of ", "");
+                    name = label.replace("drop of ", "");
                 }
             }
             if (originItem.name === 'minecraft:paper' && originItem.label !== 'Paper' && name === '纸') {
@@ -129,7 +126,7 @@ const itemUtil = {
             }
             return name;
         }
-        return originItem.label;
+        return label;
     },
 
     getItemIcon: (item) => {

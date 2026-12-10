@@ -288,6 +288,13 @@ export default {
                 console.log('Polling stopped.');
             }
         },
+        // 流体没有物品材质，统一走 getFluidIcon，避免在 CPU 详情/输出中退化成默认占位图标
+        getItemImage(item, resolvedItem) {
+            if (itemUtil.isFluid(item)) {
+                return itemUtil.getFluidIcon(item);
+            }
+            return itemUtil.getItemIcon(resolvedItem);
+        },
         parseItemStack(data) {
             const itemArray = [];
 
@@ -316,7 +323,7 @@ export default {
                     active: item.size,
                     pending: 0,
                     stored: 0,
-                    image: itemUtil.getItemIcon(item_)
+                    image: this.getItemImage(item, item_)
                 });
             });
 
@@ -330,7 +337,7 @@ export default {
                     active: 0,
                     pending: item.size,
                     stored: 0,
-                    image: itemUtil.getItemIcon(item_)
+                    image: this.getItemImage(item, item_)
                 });
             });
 
@@ -344,7 +351,7 @@ export default {
                     active: 0,
                     pending: 0,
                     stored: item.size,
-                    image: itemUtil.getItemIcon(item_)
+                    image: this.getItemImage(item, item_)
                 });
             });
 
@@ -352,7 +359,7 @@ export default {
         },
         parseOutputItem(item) {
             let item_ = itemUtil.getItem(item);
-            item['image'] = itemUtil.getItemIcon(item_);
+            item['image'] = this.getItemImage(item, item_);
             item['title'] = itemUtil.getName(item_, item);
             if (item.name === 'minecraft:paper' && item.label !== 'Paper' && item.title === '纸') {
                 item.title = `${item.title}(${item.label})`;

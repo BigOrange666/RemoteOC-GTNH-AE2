@@ -4,6 +4,10 @@ import { DEFAULT_ASSET_VERSION, buildAssetUrl } from '@/utils/assetVersion';
 import { fallbackLabel, getItemEntry } from '@/utils/itemLookup.mjs';
 
 
+// 兜底图标：仓库内已存在的 BetterQuesting 占位贴图，
+// 用于代替并不存在的默认图标资源。
+const DEFAULT_ICON = "img/items/betterquesting/placeholder~0.png";
+
 const itemUtil = {
     items: null,
     fluids: null,
@@ -133,7 +137,7 @@ const itemUtil = {
         if (item && item.img_path) {
             return "img/items/" + item.img_path;
         }
-        return "img/default.png";
+        return DEFAULT_ICON;
     },
 
     getFluidIcon: (data) => {
@@ -148,11 +152,11 @@ const itemUtil = {
                     let fluidId = tag.value.Fluid.value;
                     return "img/fluids/" + fluidId + ".png";
                 } catch (err) {
-                    return "img/default.png";
+                    return DEFAULT_ICON;
                 }
             }
         }
-        return "img/default.png";
+        return DEFAULT_ICON;
     },
 };
 

@@ -7,10 +7,6 @@ import pako from "pako";
 // 轮询获取任务状态
 const fetchStatus = async (task_id, handleResult, handleUploading, handleComplete, interval = 1000, pollingController = createPollingController()) => {
     try {
-        if (!Setting.get('backendUrl') || Setting.get('backendUrl') === '') {
-            ElMessage.error(`请先设置后端地址！`)
-            return
-        }
         const response = await Requests.get('/api/task/status', { task_id, remove: false, use_gzip: Setting.get('useTaskGzip') });
         const data = response.data;
         if (data.code === 200) {
@@ -61,10 +57,6 @@ const fetchStatus = async (task_id, handleResult, handleUploading, handleComplet
 // 获取任务状态，不轮询
 const fetchStatusOnce = async (task_id, handleResult) => {
     try {
-        if (!Setting.get('backendUrl') || Setting.get('backendUrl') === '') {
-            ElMessage.error(`请先设置后端地址！`)
-            return
-        }
         const response = await Requests.get('/api/task/status', { task_id, remove: false, use_gzip: Setting.get('useTaskGzip') });
         const data = response.data;
         if (data.code === 200) {
@@ -296,10 +288,6 @@ const createCraftTask = (stackType, itemName, itemDamage, amount = 1, cpuName, l
  */
 const fetchHistory = async (task_id, options = {}) => {
     try {
-        if (!Setting.get('backendUrl') || Setting.get('backendUrl') === '') {
-            ElMessage.error('请先设置后端地址！');
-            return null;
-        }
 
         const params = { task_id, ...options };
         const response = await Requests.get('/api/task/history', params);

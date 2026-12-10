@@ -9,7 +9,15 @@ from .automate import router as automate_router
 from .info import router as info_router
 
 
-app = FastAPI(title="RemoteOC", description="RemoteOC的服务端", version=__version__)
+# 接口文档统一挂在 /api 下，这样站点只反代 /api/ 时，同源访问也能打开文档。
+app = FastAPI(
+    title="RemoteOC",
+    description="RemoteOC的服务端",
+    version=__version__,
+    docs_url="/api/docs",
+    redoc_url="/api/redoc",
+    openapi_url="/api/openapi.json",
+)
 
 
 @app.exception_handler(HTTPException)

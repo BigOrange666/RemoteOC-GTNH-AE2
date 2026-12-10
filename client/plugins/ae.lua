@@ -12,6 +12,9 @@ elseif component.isAvailable("me_controller") then
     me = component.me_controller
 elseif component.isAvailable("me_interface") then
     me = component.me_interface
+elseif component.isAvailable("fluid_interface") then
+    -- AE2FC 的流体/二合一接口：同样实现了 AE 网络的查询与合成方法
+    me = component.fluid_interface
 else
     error("未找到 AE 网络")
 end

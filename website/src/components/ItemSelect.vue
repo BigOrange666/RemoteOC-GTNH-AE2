@@ -51,7 +51,7 @@ export default {
             type: Array,
             required: false,
         },
-        type: {  // 传入的值为 'all'、'items' 或 'fluids'，默认为 'all'
+        type: {  // 传入的值为 'all'、'items'、'fluids' 或 'essentia'，默认为 'all'
             type: String,
             required: false,
             default: 'all',
@@ -174,9 +174,11 @@ export default {
                     this.itemOptions = this.itemList;
                 }
                 if (this.type === 'items') {
-                    this.itemShowList = this.itemOptions.filter(item => !itemUtil.isFluid(item));
+                    this.itemShowList = this.itemOptions.filter(item => !itemUtil.isFluid(item) && !itemUtil.isEssentia(item));
                 } else if (this.type === 'fluids') {
                     this.itemShowList = this.itemOptions.filter(item => itemUtil.isFluid(item));
+                } else if (this.type === 'essentia') {
+                    this.itemShowList = this.itemOptions.filter(item => itemUtil.isEssentia(item));
                 } else {
                     this.itemShowList = this.itemOptions;
                 }

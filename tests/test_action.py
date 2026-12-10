@@ -20,6 +20,18 @@ class CraftActionTests(unittest.TestCase):
         self.assertEqual(command, 'return ae.requestFluid("water", 4000)')
 
     @patch.object(action.task_manager, "add_task")
+    def test_essentia_command(self, add_task):
+        action.craft_item("client_01", "aer", item_amount=8, stack_type="essentia")
+        command = add_task.call_args.kwargs["commands"][0]
+        self.assertEqual(command, 'return ae.requestEssentia("aer", 8)')
+
+    @patch.object(action.task_manager, "add_task")
+    def test_essentia_command_with_cpu(self, add_task):
+        action.craft_item("client_01", "aer", item_amount=8, cpu_name="Main CPU", stack_type="essentia")
+        command = add_task.call_args.kwargs["commands"][0]
+        self.assertEqual(command, 'return ae.requestEssentia("aer", 8, "Main CPU")')
+
+    @patch.object(action.task_manager, "add_task")
     def test_item_command_escapes_strings(self, add_task):
         action.craft_item("client_01", 'mod:item"quoted', 2, 3, "Main CPU")
         command = add_task.call_args.kwargs["commands"][0]

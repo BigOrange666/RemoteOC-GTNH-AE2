@@ -205,7 +205,11 @@ const createCraftTask = (stackType, itemName, itemDamage, amount = 1, cpuName, l
     }
     const requestedAmount = amountCheck.amount;
 
-    if (stackType === 'fluid') {
+    if (stackType === 'essentia') {
+        command = cpuName
+            ? `return ae.requestEssentia(${luaString(itemName)}, ${requestedAmount}, ${luaString(cpuName)})`
+            : `return ae.requestEssentia(${luaString(itemName)}, ${requestedAmount})`;
+    } else if (stackType === 'fluid') {
         command = cpuName
             ? `return ae.requestFluid(${luaString(itemName)}, ${requestedAmount}, ${luaString(cpuName)})`
             : `return ae.requestFluid(${luaString(itemName)}, ${requestedAmount})`;

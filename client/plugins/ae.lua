@@ -23,6 +23,8 @@ ae = {}
 
 local ITEM_STACK = "item"
 local FLUID_STACK = "fluid"
+-- GTNH 2.9 起源质成为独立的 AE2 stack type（与 item、fluid 并列）。
+local ESSENTIA_STACK = "essentia"
 
 local function inferStackType(stack)
     if stack and stack.stackType then return stack.stackType end
@@ -53,6 +55,18 @@ local function parseStacks(items, stackType)
         end
     end
     return data
+end
+
+local function fetchEssentia(filter)
+    -- 2.9 提供 getEssentiaInNetwork；未安装 Thaumic Energistics 的旧客户端直接返回 nil。
+    local ok, stacks = pcall(function()
+        if filter == nil then
+            return me.getEssentiaInNetwork()
+        end
+        return me.getEssentiaInNetwork(filter)
+    end)
+    if not ok then return nil end
+    return stacks
 end
 
 local function getSimpleInfo(cpu)
@@ -263,8 +277,20 @@ function ae.requestFluid(name, amount, cpuName)
     return requestStack(FLUID_STACK, { name = name }, amount, cpuName)
 end
 
+function ae.requestEssentia(name, amount, cpuName)
+    -- name 为要素标签（如 aer）。非法要素名会让 AE 抛出异常，这里转成可读错误。
+    if not name or name == "" then
+        return { message = "源质信息为空" }
+    end
+    local ok, result = pcall(requestStack, ESSENTIA_STACK, { name = name }, amount, cpuName)
+    if not ok then
+        return { message = "源质下单失败: " .. tostring(result) }
+    end
+    return result
+end
+
 function ae.getAllSilempleItems(filter)
-    -- 保留旧函数名，并在 2.9 中同时返回物品和原生 AE2 流体。
+    -- 保留旧函数名，并在 2.9 中同时返回物品、原生 AE2 流体和源质。
     local items = me.getItemsInNetwork(filter)
     local newOne = {}
     for i, item in pairs(items) do
@@ -288,11 +314,21 @@ function ae.getAllSilempleItems(filter)
             os.sleep(0)
         end
     end
+    -- 源质与流体都有 amount 字段，必须显式标记类型，避免前端把源质当成流体。
+    local essentia = fetchEssentia()
+    for i, stack in pairs(essentia or {}) do
+        if stack.size ~= nil or stack.amount ~= nil then
+            table.insert(newOne, simpleStackInfo(stack, ESSENTIA_STACK))
+        end
+        if i % 50 == 0 then
+            os.sleep(0)
+        end
+    end
     return { message = "success", data = newOne}
 end
 
 function ae.getAllItems(filter)
-    -- 2.9 将流体提升为 AE2 原生存储类型，因此一起返回供网页统一展示。
+    -- 2.9 将流体和源质提升为 AE2 原生存储类型，因此一起返回供网页统一展示。
     local items = me.getItemsInNetwork(filter)
     local data = parseStacks(items, ITEM_STACK) or {}
     if filter ~= nil then
@@ -301,6 +337,10 @@ function ae.getAllItems(filter)
     local fluids = parseStacks(me.getFluidsInNetwork(), FLUID_STACK) or {}
     for _, fluid in pairs(fluids) do
         table.insert(data, fluid)
+    end
+    local essentia = parseStacks(fetchEssentia(), ESSENTIA_STACK) or {}
+    for _, stack in pairs(essentia) do
+        table.insert(data, stack)
     end
     return { message = "success", data = data }
 end
@@ -311,10 +351,13 @@ function ae.getAllFluids()
     return { message = "success", data = parseStacks(fluids, FLUID_STACK) }
 end
 
-function ae.getAllEssentia()
-    -- 获取所有源质信息
-    local essentia = me.getEssentiaInNetwork()
-    return { message = "success", data = parseStacks(essentia) }
+function ae.getAllEssentia(filter)
+    -- 获取所有源质信息；name 为要素标签（如 aer），不是流体名。
+    local stacks = fetchEssentia(filter)
+    if stacks == nil then
+        return { message = "当前客户端不支持源质查询", data = {} }
+    end
+    return { message = "success", data = parseStacks(stacks, ESSENTIA_STACK) }
 end
 
 function ae.getAllCraftables()
@@ -323,11 +366,28 @@ function ae.getAllCraftables()
     local craftables = me.getCraftables()
     if not craftables then return { message = "not craftables" } end
 
+    -- 一次性取网络中的源质名单，用成员判断代替逐个 getCraftable 探测：
+    -- 逐条探测在条目多时会让 getAllCraftables 卡住数分钟。
+    local essentiaNames = {}
+    for _, stack in pairs(fetchEssentia() or {}) do
+        if stack.name then
+            essentiaNames[stack.name] = true
+        end
+    end
+
+    local function resolveStackType(stack)
+        local stackType = inferStackType(stack)
+        if stackType == FLUID_STACK and stack.name and essentiaNames[stack.name] then
+            return ESSENTIA_STACK
+        end
+        return stackType
+    end
+
     local result = {}
     for i, craftable in pairs(craftables) do
         local stack = craftable.getStack()
         if stack then
-            local stackType = inferStackType(stack)
+            local stackType = resolveStackType(stack)
             local entry = simpleStackInfo(stack, stackType)
             if stack.hasTag and stack.tag ~= nil then
                 entry.hasTag = true

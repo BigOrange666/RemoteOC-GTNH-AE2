@@ -86,11 +86,16 @@ const itemUtil = {
     },
 
     isItem: (obj) => {
-        return obj && obj["name"] && obj.stackType !== "fluid" && obj["damage"] !== null;
+        return obj && obj["name"] && obj.stackType !== "fluid" && obj.stackType !== "essentia" && obj["damage"] !== null;
     },
 
     isFluid: (obj) => {
         return obj && (obj.stackType === "fluid" || obj.name === "ae2fc:fluid_drop");
+    },
+
+    // GTNH 2.9 源质是独立的 stack type，name 为要素标签（如 aer），不能当作流体处理。
+    isEssentia: (obj) => {
+        return obj && obj.stackType === "essentia";
     },
 
     getItem(obj) {

@@ -8,19 +8,22 @@ from utils.task import task_manager
 def craft_item(client_id, item_name, item_damage=None, item_amount=1, cpu_name=None, label=None, stack_type="item"):
     """
     请求合成物品
-    :param item_name: 物品名称
+    :param item_name: 物品名称 / 流体名 / 源质要素标签
     :param item_damage: 物品伤害值
     :param item_amount: 物品数量
     :param cpu_name: CPU 名称
     :param label: 标签
-    :param stack_type: AE2 存储类型（item 或 fluid）
+    :param stack_type: AE2 存储类型（item、fluid 或 essentia）
     """
 
     def lua_string(value):
         return json.dumps(str(value), ensure_ascii=False)
 
     item_amount = int(item_amount)
-    if stack_type == "fluid":
+    if stack_type == "essentia":
+        cpu_argument = f", {lua_string(cpu_name)}" if cpu_name else ""
+        command = f"return ae.requestEssentia({lua_string(item_name)}, {item_amount}{cpu_argument})"
+    elif stack_type == "fluid":
         cpu_argument = f", {lua_string(cpu_name)}" if cpu_name else ""
         command = f"return ae.requestFluid({lua_string(item_name)}, {item_amount}{cpu_argument})"
     else:

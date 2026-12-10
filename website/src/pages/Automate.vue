@@ -850,6 +850,9 @@ export default {
             this.form.action_kwargs.stack_type = item.stackType || 'item';
             if (item.name === 'ae2fc:fluid_drop') {
                 this.form.action_kwargs.label = item.label;
+            } else if (item.stackType === 'essentia') {
+                // 源质用要素标签下单，label 只用于界面展示。
+                this.form.action_kwargs.label = item.title || item.label;
             } else {
                 this.form.action_kwargs.label = null;
             }

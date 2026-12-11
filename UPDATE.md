@@ -4,7 +4,7 @@
 
 ---
 
-## 2026-12-11 合并 GTNH 2.9 适配分支（5 条）
+## 2026-12-11 合并 GTNH 2.9 适配分支（6 条）
 
 ### 1. 源质（Essentia）支持 — `fix/gtnh29-essentia`
 
@@ -47,15 +47,23 @@ GTNH 2.9 把源质从“伪装成流体的库存”改成独立的 AE 栈类型�
 ### 4. 资源数据版本可配置 — `fix/gtnh29-asset-version`
 
 - 新增 `website/src/utils/assetVersion.js`：解析版本号（`2.9.0` → `290`）或直接给 key（`GTNH290`），校验非法字符
-- 设置页新增「数据文件版本」，默认 `2.8.0`（对应仓库内置的 `items_GTNH280.json`）
+- 设置页新增「数据文件版本」，默认 `2.8.0`（对应仓库内置的 `items_GTNH280.json`；随 2.9.2 数据加入后默认值已改为 `2.9.2`）
 - items/fluids 加载统一走 `loadAsset`，加载失败的错误提示会显示**实际请求的 URL**
-- 说明：仓库只内置 GTNH280，填写其他版本但未自备文件时会加载失败，这是预期行为
+- 说明：该功能刚加入时仓库只内置 GTNH280；现在同时内置 GTNH292 与 GTNH280，填写其他版本但未自备文件时仍会加载失败
 
 ### 5. CPU 原生流体图标与占位图 — `fix/gtnh29-fluid-ui`
 
 - `Cpus.vue` 新增 `getItemImage`：流体走 `isFluid` + `getFluidIcon`，修复 CPU 详情/最终输出中流体退化成占位图
 - 原兜底路径 `img/default.png` 实际不存在，改为仓库已有的 `img/items/betterquesting/placeholder~0.png`
 - 新增 `website/scripts/check-cpus-fluid-icons.mjs`（`npm run check:fluid-icons`）做静态检查
+
+### 6. 随附 GTNH 2.9.2 物品/流体数据 — `feat/gtnh-292-assets`
+
+- 使用 `gtnh-dataset-exporter` 0.2.1 在 stable GTNH 2.9.2 导出：239586 个物品变体、239586 条图标、1474 种流体
+- 按 `registryName + metadata` 归并为 63285 条物品记录，物品图标写入 `img/items/292/`；新增 `items_GTNH292.json(.gz)` / `fluids_GTNH292.json(.gz)`
+- 默认数据版本切换为 `2.9.2`（`GTNH292`），保留 `GTNH280` 数据以便回退
+- 新增 `website/scripts/build_gtnh_assets.py` 复现导出结果
+- 已知限制：导出器不提供 tooltip 与流体图标；物品 tooltip 为空，2.9.2 新增流体复用不到图标时显示占位图；通用「未知…」名称改为留空，由 OC 客户端实时 label 兜底
 
 ---
 
@@ -84,6 +92,6 @@ GTNH 2.9 把源质从“伪装成流体的库存”改成独立的 AE 栈类型�
 
 ## 已知限制
 
-- 仓库不随附 GTNH 2.9 的物品/流体数据与图标；2.9 新条目显示游戏实时 label + 占位图标
+- 仓库已随附 GTNH 2.9.2 与 2.8.0 物品/流体数据及物品图标；2.9.2 导出不含 tooltip 与流体图标，新增流体可能显示占位图
 - 原生流体与 `ae2fc:fluid_drop` 可能同时出现
 - 心跳误报问题尚未修复

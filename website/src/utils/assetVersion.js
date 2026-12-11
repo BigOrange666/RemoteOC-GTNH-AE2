@@ -6,15 +6,15 @@
  *   fluids_GTNH<key>.json
  *
  * 设置项 `assetVersion` 支持两种写法：
- *   - 真实版本号：2.8.0 -> key 280（即 GTNH280），2.9.0-beta-3 -> key 290
- *   - 直接给文件名中的 key：GTNH280、280、GTNH280-hotfix 等
+ *   - 真实版本号：2.9.2 -> key 292（即 GTNH292），2.8.0 -> key 280
+ *   - 直接给文件名中的 key：GTNH292、292、GTNH292-hotfix 等
  *
- * 默认值保持为 2.8.0（GTNH280），与仓库内置的数据文件一致。
- * 选择更高的版本不会自动获得对应数据，需要用户自行提供对应文件。
+ * 默认值为 2.9.2（GTNH292），与仓库内置的数据文件一致。
+ * 仓库同时保留 2.8.0（GTNH280）数据，可在设置中切换。
  */
 
-export const DEFAULT_ASSET_VERSION = "2.8.0";
-export const DEFAULT_ASSET_KEY = "280";
+export const DEFAULT_ASSET_VERSION = "2.9.2";
+export const DEFAULT_ASSET_KEY = "292";
 
 const VERSION_PATTERN = /^[vV]?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/;
 const DIRECT_KEY_PATTERN = /^(?:GTNH)?([0-9A-Za-z][0-9A-Za-z._+-]*)$/i;
@@ -59,7 +59,7 @@ export function resolveAssetVersion(raw) {
         return invalid(input, "数据文件版本不能包含 \"..\"");
     }
     if (/^gtnh$/i.test(input)) {
-        return invalid(input, "请填写 GTNH 后面的部分，例如 GTNH280 或 2.8.0");
+        return invalid(input, "请填写 GTNH 后面的部分，例如 GTNH292 或 2.9.2");
     }
 
     const versionMatch = input.match(VERSION_PATTERN);
@@ -75,12 +75,12 @@ export function resolveAssetVersion(raw) {
         };
     }
     if (DOTTED_VERSION_PATTERN.test(input)) {
-        return invalid(input, "版本号格式应为 x.y.z，例如 2.8.0；也可以直接填写 GTNH280");
+        return invalid(input, "版本号格式应为 x.y.z，例如 2.9.2；也可以直接填写 GTNH292");
     }
 
     const keyMatch = input.match(DIRECT_KEY_PATTERN);
     if (!keyMatch) {
-        return invalid(input, "无法识别的版本格式，请填写 2.8.0 这样的版本号或 GTNH280 这样的文件名 key");
+        return invalid(input, "无法识别的版本格式，请填写 2.9.2 这样的版本号或 GTNH292 这样的文件名 key");
     }
     return {
         input,

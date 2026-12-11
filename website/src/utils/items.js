@@ -11,7 +11,7 @@ const DEFAULT_ICON = "img/items/betterquesting/placeholder~0.png";
 const itemUtil = {
     items: null,
     fluids: null,
-    version: "2.9.0-beta-3",
+    version: "2.9.2",
     // The bundled lookup database is only used for translated names and icons.
     // Unknown 2.9 entries fall back to the live label returned by OpenComputers.
     itemsUrl: "",

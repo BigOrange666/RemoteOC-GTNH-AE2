@@ -146,16 +146,18 @@ const itemUtil = {
     },
 
     getFluidIcon: (data) => {
+        // ':' is illegal in Windows file names; the bundled fluid icons use '_'.
+        const fluidFileName = (name) => String(name).replace(/[<>:"/\\|?*]/g, "_");
         if (data) {
             if (data.stackType === "fluid" && data.name) {
-                return "img/fluids/" + data.name + ".png";
+                return "img/fluids/" + fluidFileName(data.name) + ".png";
             }
             // Legacy AE2FC fluid drop.
             if (data.tag) {
                 try {
                     let tag = JSON.parse(data.tag);
                     let fluidId = tag.value.Fluid.value;
-                    return "img/fluids/" + fluidId + ".png";
+                    return "img/fluids/" + fluidFileName(fluidId) + ".png";
                 } catch (err) {
                     return DEFAULT_ICON;
                 }

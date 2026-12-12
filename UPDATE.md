@@ -61,9 +61,10 @@ GTNH 2.9 把源质从“伪装成流体的库存”改成独立的 AE 栈类型�
 
 - 使用 `gtnh-dataset-exporter` 0.2.1 在 stable GTNH 2.9.2 导出：239586 个物品变体、239586 条图标、1474 种流体
 - 按 `registryName + metadata` 归并为 63285 条物品记录，物品图标写入 `img/items/292/`；新增 `items_GTNH292.json(.gz)` / `fluids_GTNH292.json(.gz)`
+- 合并 `ShadowTheAge/nesql-exporter` 2.9.2 导出：为 61933 个物品补充 tooltip，为 1474 种流体补充图标与温度/密度/亮度/粘度，并补充 48 个 NESQL 独有物品
 - 默认数据版本切换为 `2.9.2`（`GTNH292`），保留 `GTNH280` 数据以便回退
-- 新增 `website/scripts/build_gtnh_assets.py` 复现导出结果
-- 已知限制：导出器不提供 tooltip 与流体图标；物品 tooltip 为空，2.9.2 新增流体复用不到图标时显示占位图；通用「未知…」名称改为留空，由 OC 客户端实时 label 兜底
+- 新增 `website/scripts/build_gtnh_assets.py` 和 `merge_nesql_assets.py` 复现数据
+- 已知限制：gtnh-dataset-exporter 独有的 1400 个物品暂无 tooltip；5 种流体缺少渲染图标；通用「未知…」和技术名改为留空，由 OC 客户端实时 label 兜底
 
 ---
 

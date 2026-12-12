@@ -27,7 +27,7 @@
 
 > 仓库随附的 2.9.2 / 2.8.0 物品/流体数据库用于中文名、图标和 tooltip。未收录的条目（包括源质）会自动使用游戏实时返回的名称和默认图标，不影响查询或下单。
 >
-> 2.9.2 的物品基础数据与图标由 [gtnh-dataset-exporter](https://github.com/yovengo/gtnh-dataset-exporter) 导出；物品 tooltip、流体图标及温度/密度等由 NESQL 导出补足。耐久/充能物品和流体容器缺失 damage 时使用最近/基础变体图标，名称仍优先使用客户端实时 label；gtnh-dataset-exporter 独有的 1,400 个物品暂无 tooltip，5 种流体缺少渲染图标时会显示占位图。
+> 2.9.2 的物品基础数据与图标由 [gtnh-dataset-exporter](https://github.com/yovengo/gtnh-dataset-exporter) 导出；物品 tooltip、流体图标及温度/密度等由 NESQL 导出补足。耐久/充能物品、流体容器和药水/刷怪蛋等有限子类型缺失 damage 时使用最近/基础变体图标，名称优先使用客户端实时 label；gtnh-dataset-exporter 独有的 1,400 个物品暂无 tooltip，5 种流体使用通用占位图标。
 >
 > 可在网页「设置 → 数据文件版本」中指定：填写版本号（如 `2.9.2` 对应 `GTNH292`）或直接填写文件名中的 key（如 `GTNH292`）。默认值为 `2.9.2`，同时保留 `2.8.0`（`GTNH280`）数据；填写其他版本但未提供对应文件时会加载失败，并在错误页显示实际请求的 URL。
 

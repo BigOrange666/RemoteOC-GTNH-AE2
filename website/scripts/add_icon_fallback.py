@@ -60,13 +60,53 @@ def main() -> int:
     for row in read_tsv(args.max_damage_tsv):
         mod, internal, max_damage = row[0], row[1], int(row[2])
         key = mod + ":" + internal
-        if key in items and max_damage > 0:
-            fallback[key] = "nearest"
+        if key not in items or max_damage <= 0:
+            continue
+        variants = items[key]
+        # Do not apply durability fallback to metadata subtypes such as GT
+        # metaitems: their known damages have different display names and many
+        # registered metadata values.
+        if len(variants) > 32:
+            continue
+        names = {
+            entry.get("zh")
+            for entry in variants.values()
+            if isinstance(entry, dict) and entry.get("zh")
+        }
+        if len(names) > 1:
+            continue
+        fallback[key] = "nearest"
 
     container_keys = set()
     for row in read_tsv(args.fluid_containers_tsv):
         container_keys.add(row[0] + ":" + row[1])
     for key in sorted(container_keys):
+        if key in fallback or key not in items:
+            continue
+        variants = items[key]
+        if not isinstance(variants, dict):
+            continue
+        # GT metaitem containers use metadata for the cell type; do not collapse
+        # those to one base icon.
+        if len(variants) > 32:
+            continue
+        if "0" in variants:
+            fallback[key] = "0"
+            continue
+        damages = sorted((int(d) for d in variants if re.fullmatch(r"\d+", d)))
+        if damages:
+            fallback[key] = str(damages[0])
+
+    # Finite metadata subtypes whose icons are generic enough to fall back to
+    # the base entry when a rarely-used damage was not exported. GT metaitems
+    # and other subtype items are intentionally not listed here.
+    generic_subtypes = (
+        "minecraft:potion",
+        "minecraft:spawn_egg",
+        "minecraft:monster_egg",
+        "minecraft:skull",
+    )
+    for key in generic_subtypes:
         if key in fallback or key not in items:
             continue
         variants = items[key]
@@ -81,10 +121,13 @@ def main() -> int:
 
     items["__fallback__"] = fallback
     write_json(args.items, items)
+    base_count = sum(1 for value in fallback.values() if value != "nearest")
+    subtype_count = sum(1 for key, value in fallback.items() if value != "nearest" and key in generic_subtypes)
     print("items:          ", len(items) - 1)
     print("fallback keys:  ", len(fallback))
-    print("  durability:   ", sum(1 for v in fallback.values() if v == "nearest"))
-    print("  containers:   ", sum(1 for v in fallback.values() if v != "nearest"))
+    print("  durability:   ", sum(1 for value in fallback.values() if value == "nearest"))
+    print("  base/container:", base_count - subtype_count)
+    print("  subtypes:     ", subtype_count)
     print("max-damage keys:", len(list(read_tsv(args.max_damage_tsv))))
     print("container keys: ", len(container_keys))
     return 0

@@ -145,6 +145,13 @@ const itemUtil = {
         return DEFAULT_ICON;
     },
 
+    getEssentiaIcon: (data) => {
+        const tag = data && data.name ? String(data.name).toLowerCase() : "";
+        if (!tag) return "img/essentia/_unknown.png";
+        const safe = tag.replace(/[^a-z0-9_.-]/g, "_");
+        return "img/essentia/" + safe + ".png";
+    },
+
     getFluidIcon: (data) => {
         // ':' is illegal in Windows file names; the bundled fluid icons use '_'.
         const fluidFileName = (name) => String(name).replace(/[<>:"/\\|?*]/g, "_");

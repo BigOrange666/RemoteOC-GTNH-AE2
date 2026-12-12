@@ -290,6 +290,9 @@ export default {
         },
         // 流体没有物品材质，统一走 getFluidIcon，避免在 CPU 详情/输出中退化成默认占位图标
         getItemImage(item, resolvedItem) {
+            if (itemUtil.isEssentia(item)) {
+                return itemUtil.getEssentiaIcon(item);
+            }
             if (itemUtil.isFluid(item)) {
                 return itemUtil.getFluidIcon(item);
             }

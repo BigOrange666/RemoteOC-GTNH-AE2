@@ -42,7 +42,9 @@ export default {
     methods: {
         updateItem(item) {
             const updatedItem = itemUtil.getItem(item);
-            if (itemUtil.isFluid(item)) {
+            if (itemUtil.isEssentia(item)) {
+                item.image = itemUtil.getEssentiaIcon(item);
+            } else if (itemUtil.isFluid(item)) {
                 item.image = itemUtil.getFluidIcon(item);
             } else {
                 item.image = itemUtil.getItemIcon(updatedItem);

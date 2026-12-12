@@ -140,7 +140,9 @@ export default {
                 // 遍历每个物品，添加 icon 和 title 属性
                 itemList.forEach(item => {
                     let item_ = itemUtil.getItem(item)
-                    item.icon = itemUtil.isFluid(item) ? itemUtil.getFluidIcon(item) : itemUtil.getItemIcon(item_);
+                    item.icon = itemUtil.isEssentia(item) ? itemUtil.getEssentiaIcon(item)
+                        : itemUtil.isFluid(item) ? itemUtil.getFluidIcon(item)
+                        : itemUtil.getItemIcon(item_);
                     item.title = itemUtil.getName(item_, item, item) || item.label;
                 });
                 if (!this.options) {

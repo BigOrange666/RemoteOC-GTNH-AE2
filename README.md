@@ -25,9 +25,9 @@
 
 2.9 的 OpenComputers/AE2 接口将合成结果从 `getItemStack()` 改为 `getStack()`，并将流体、源质作为原生 AE2 存储与合成类型。本分支会统一列出物品、原生流体和源质，并支持直接按 mB 下单流体、按要素标签（如 `aer`）下单源质。
 
-> 仓库随附的 2.9.2 / 2.8.0 物品/流体数据库只用于中文名和图标。未收录的条目（包括源质）会自动使用游戏实时返回的名称和默认图标，不影响查询或下单。
+> 仓库随附的 2.9.2 / 2.8.0 物品/流体数据库用于中文名、图标和 tooltip。未收录的条目（包括源质）会自动使用游戏实时返回的名称和默认图标，不影响查询或下单。
 >
-> 2.9.2 数据由 [gtnh-dataset-exporter](https://github.com/yovengo/gtnh-dataset-exporter) 导出，不包含 tooltip 和流体图标：物品 tooltip 暂为空，2.9.2 新增流体若没有图标会显示占位图。
+> 2.9.2 的物品基础数据与图标由 [gtnh-dataset-exporter](https://github.com/yovengo/gtnh-dataset-exporter) 导出；物品 tooltip、流体图标及温度/密度等由 NESQL 导出补足。耐久/充能物品和流体容器缺失 damage 时使用最近/基础变体图标，名称仍优先使用客户端实时 label；gtnh-dataset-exporter 独有的 1,400 个物品暂无 tooltip，5 种流体缺少渲染图标时会显示占位图。
 >
 > 可在网页「设置 → 数据文件版本」中指定：填写版本号（如 `2.9.2` 对应 `GTNH292`）或直接填写文件名中的 key（如 `GTNH292`）。默认值为 `2.9.2`，同时保留 `2.8.0`（`GTNH280`）数据；填写其他版本但未提供对应文件时会加载失败，并在错误页显示实际请求的 URL。
 
@@ -44,7 +44,7 @@
   - 支持查看源质（Essentia）库存，并按要素标签（如 `aer`）下单
   - 流体下单增加数量校验；无效流体名返回可读错误，不再抛未捕获异常
   - 未收录 metadata 的物品不再错显示成 0 号物品（改为真实名称 + 占位图标）
-  - 网页可配置物品/流体数据文件版本（默认 `GTNH292`，同时保留 `GTNH280` 数据）
+  - 随附 GTNH 2.9.2 物品/流体数据与图标，并合并 NESQL 的 tooltip/流体图标（默认 `GTNH292`，保留 `GTNH280` 数据）
   - CPU 详情与最终输出中的原生流体显示正确图标，修复缺失的默认占位图
 - **2026-12-10**：服务端地址留空时按同源请求，接口文档迁至 `/api/docs`
 - **2026-12-10**：客户端支持 AE2FC `fluid_interface` 作为 AE 网络访问入口
@@ -408,6 +408,7 @@ website/   # 网页前端
 ### 物品和流体图标、数据导出
 
 - GTNH 2.9.2：[https://github.com/yovengo/gtnh-dataset-exporter](https://github.com/yovengo/gtnh-dataset-exporter)
+- GTNH 2.9.2 tooltip / 流体补充（NESQL fork）：[https://github.com/ShadowTheAge/nesql-exporter](https://github.com/ShadowTheAge/nesql-exporter)
 - GTNH 2.8.0（NESQL）：[https://github.com/RealSilverMoon/nesql-exporter/](https://github.com/RealSilverMoon/nesql-exporter/)
 
-2.9.2 数据可用 `python website/scripts/build_gtnh_assets.py <导出目录> --output website/public --version 2.9.2` 重新生成。
+2.9.2 物品/图标可用 `python website/scripts/build_gtnh_assets.py <导出目录> --output website/public --version 2.9.2` 重新生成；随后用 `python website/scripts/merge_nesql_assets.py --nesql-items <items.jsonl> --nesql-fluids <fluids.jsonl> --image-zip <image.zip> --output website/public --version 2.9.2` 合并 NESQL 数据；最后用 `python website/scripts/add_icon_fallback.py --max-damage-tsv <max-damage.tsv> --fluid-containers-tsv <fluid-containers.tsv>` 补耐久/流体容器图标回退。

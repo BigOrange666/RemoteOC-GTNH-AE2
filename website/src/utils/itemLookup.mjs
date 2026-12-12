@@ -19,9 +19,12 @@ export function resolveItemKey(items, name) {
 /**
  * 按真实 metadata 精确查找物品条目。
  *
- * 未收录的 metadata 返回 null，绝不回退到 metadata 0：GTNH 升级后新增的
+ * 未收录的 metadata 默认返回 null，不回退到 metadata 0：GTNH 升级后新增的
  * metadata 若沿用 0 号条目，会显示成完全不同的物品（错误图标和错误译名）。
- * 调用方拿到 null 后会使用客户端上报的真实 label 和默认图标兜底。
+ *
+ * 例外是数据里标记为“状态型”的物品（工具/护甲耐久、充能物品、流体容器）：
+ * 这些物品的 damage 只表示状态，不改变物品种类，因此会使用最近/基础变体的
+ * 图标和名称，避免显示占位图。调用方仍可用客户端 label 覆盖名称。
  */
 export function getItemEntry(items, name, damage) {
     const key = resolveItemKey(items, name);
@@ -30,7 +33,33 @@ export function getItemEntry(items, name, damage) {
     if (!variants || typeof variants !== "object") return null;
     // 与旧逻辑保持一致：缺省 metadata 视为 0（OpenComputers 对物品始终会上报 damage）。
     const damageKey = String(damage === null || damage === undefined ? 0 : damage);
-    return variants[damageKey] || null;
+    const direct = variants[damageKey];
+    if (direct) return direct;
+
+    const fallback = items.__fallback__ && items.__fallback__[key];
+    if (fallback === "nearest") {
+        const target = Number(damageKey);
+        let best = null;
+        let bestDiff = Infinity;
+        for (const candidate of Object.keys(variants)) {
+            if (!/^\d+$/.test(candidate)) continue;
+            const diff = Math.abs(Number(candidate) - target);
+            if (diff < bestDiff || (diff === bestDiff && (best === null || Number(candidate) < Number(best)))) {
+                best = candidate;
+                bestDiff = diff;
+            }
+        }
+        if (best === null) return null;
+        // 耐久/充能值只是状态，保留同物品名称和图标，但不显示基础变体的数值 tooltip。
+        return { ...variants[best], tooltip: [] };
+    }
+    if (fallback !== undefined) {
+        const base = variants[String(fallback)] || variants["0"];
+        if (!base) return null;
+        // 流体容器：图标可复用基础变体，名称交给客户端实时 label，避免显示错误流体名。
+        return { ...base, zh: "", tooltip: [] };
+    }
+    return null;
 }
 
 /**

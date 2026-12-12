@@ -103,6 +103,8 @@ def main() -> int:
     items_path = os.path.join(output, "items_GTNH%s.json" % key)
     with open(items_path, "r", encoding="utf-8") as handle:
         items = json.load(handle)
+    # Fallback metadata is added by add_icon_fallback.py after merging.
+    items.pop("__fallback__", None)
 
     rows = list(load_jsonl(args.nesql_items))
     by_pair = {}

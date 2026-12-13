@@ -24,7 +24,7 @@ GTNH 2.9 把源质从“伪装成流体的库存”改成独立的 AE 栈类型�
   - `task.js` 支持源质下单；`Items.vue` 增加“源质”筛选；`ItemSelect.vue` 类型支持 `essentia`；`Automate.vue` 保存可读 label
 - **性能修复**（合并前单独提交）
   - `getAllCraftables` 原先对每条流体条目调用 `me.getCraftable(..., "essentia")` 判断类型，条目多时会卡住数分钟
-  - 改为一次性 `fetchEssentia()` 构造成员集合后查表；测试新增“分类期间不得调用 getCraftable”断言
+  - 改为一次性 `fetchEssentia()` 构造成员集合后查表，避免分类期间重复调用 `getCraftable`
 
 ### 2. 流体下单校验与错误处理 — `fix/gtnh29-fluid-validation`
 
@@ -89,8 +89,6 @@ GTNH 2.9 把源质从“伪装成流体的库存”改成独立的 AE 栈类型�
 - AE2FC 的二合一/流体接口同样提供 `getItemsInNetwork`、`getFluidsInNetwork`、`getEssentiaInNetwork`，可作为 AE 访问入口
 
 ---
-
-
 
 ## 已知限制
 

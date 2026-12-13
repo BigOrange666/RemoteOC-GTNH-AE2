@@ -25,7 +25,7 @@
 
 ## Frontend and deployment traps
 - Backend URL/token are runtime browser settings (`website/src/utils/setting.js`, `requests.js`), not Vite environment variables. Set them in the website Settings; align the token with the server and `client/env.lua`.
-- GTNH resource selection is hardcoded in `website/src/utils/items.js` and `website/src/main.js`; supplied item/fluid JSON targets GTNH 2.8.0. Check both when changing supported game versions.
+- GTNH resource selection is hardcoded in `website/src/utils/items.js` and `website/src/main.js`; supplied item/fluid JSON targets GTNH 2.9.2 (with 2.8.0 data retained). Check both when changing supported game versions.
 - Vue Router uses HTML5 history; production hosting needs SPA fallback to `index.html`.
 - Do not assume Compose matches a locally built backend: `docker-compose.yml` uses published images and maps `8080:1030`, while `server/Dockerfile` runs the local entrypoint on 8080. `client/env.lua` also defaults to port 1030; reconcile ports for the chosen deployment.
 - Compose has no MySQL service and its `env_file: .env` refers to a root file, not `server/.env`. Provision the database and deployment environment explicitly before starting it.

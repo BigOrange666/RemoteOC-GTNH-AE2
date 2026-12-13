@@ -18,6 +18,19 @@ const items = {
     "mod:nozero": {
         "5": { zh: "五号", img_path: "mod/nozero~5.png" },
     },
+    "mod:tool": {
+        "0": { zh: "工具", img_path: "mod/tool~0.png" },
+        "4000": { zh: "工具", img_path: "mod/tool~4000.png" },
+        "8000": { zh: "工具", img_path: "mod/tool~8000.png" },
+    },
+    "mod:container": {
+        "0": { zh: "容器", img_path: "mod/container~0.png" },
+        "64": { zh: "容器", img_path: "mod/container~64.png" },
+    },
+    "__fallback__": {
+        "mod:tool": "nearest",
+        "mod:container": "0",
+    },
 };
 
 test("命中的 metadata 返回对应条目", () => {
@@ -33,6 +46,24 @@ test("未知 metadata 不回退到 metadata 0", () => {
     assert.equal(getItemEntry(items, "minecraft:planks", 42), null);
     assert.equal(getItemEntry(items, "mod:nozero", 0), null);
     assert.notEqual(getItemEntry(items, "minecraft:planks", 42), items["minecraft:planks"]["0"]);
+});
+
+test("耐久物品缺失 damage 时使用最近变体", () => {
+    const entry = getItemEntry(items, "mod:tool", 3230);
+    assert.equal(entry.img_path, "mod/tool~4000.png");
+    assert.deepEqual(entry.tooltip, []);
+    assert.equal(getItemEntry(items, "mod:tool", 7000).img_path, "mod/tool~8000.png");
+});
+
+test("流体容器缺失 damage 时使用基础变体", () => {
+    const entry = getItemEntry(items, "mod:container", 200);
+    assert.equal(entry.img_path, "mod/container~0.png");
+    assert.equal(entry.zh, "");
+    assert.deepEqual(entry.tooltip, []);
+});
+
+test("未标记为状态的物品仍保持精确匹配", () => {
+    assert.equal(getItemEntry(items, "mod:nozero", 99), null);
 });
 
 test("未收录的物品名返回 null", () => {

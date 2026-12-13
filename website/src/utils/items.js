@@ -11,7 +11,7 @@ const DEFAULT_ICON = "img/items/betterquesting/placeholder~0.png";
 const itemUtil = {
     items: null,
     fluids: null,
-    version: "2.9.0-beta-3",
+    version: "2.9.2",
     // The bundled lookup database is only used for translated names and icons.
     // Unknown 2.9 entries fall back to the live label returned by OpenComputers.
     itemsUrl: "",
@@ -145,17 +145,27 @@ const itemUtil = {
         return DEFAULT_ICON;
     },
 
+    // 源质贴图本身是灰度遮罩，游戏运行时用 aspect 颜色染色；这里使用预着色的静态图标。
+    // 图标内容变更时递增 v，绕过浏览器对 png 的长期缓存。
+    getEssentiaIcon: (data) => {
+        const tag = data && data.name ? String(data.name).toLowerCase() : "";
+        const file = tag ? tag.replace(/[^a-z0-9_.-]/g, "_") : "_unknown";
+        return "img/essentia/" + file + ".png?v=4";
+    },
+
     getFluidIcon: (data) => {
+        // ':' is illegal in Windows file names; the bundled fluid icons use '_'.
+        const fluidFileName = (name) => String(name).replace(/[<>:"/\\|?*]/g, "_");
         if (data) {
             if (data.stackType === "fluid" && data.name) {
-                return "img/fluids/" + data.name + ".png";
+                return "img/fluids/" + fluidFileName(data.name) + ".png";
             }
             // Legacy AE2FC fluid drop.
             if (data.tag) {
                 try {
                     let tag = JSON.parse(data.tag);
                     let fluidId = tag.value.Fluid.value;
-                    return "img/fluids/" + fluidId + ".png";
+                    return "img/fluids/" + fluidFileName(fluidId) + ".png";
                 } catch (err) {
                     return DEFAULT_ICON;
                 }

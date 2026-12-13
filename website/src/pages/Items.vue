@@ -286,7 +286,9 @@ export default {
                             })
                         }
                         let item_ = itemUtil.getItem(item)
-                        if (isShowLiquidImage && itemUtil.isFluid(data)) {
+                        if (itemUtil.isEssentia(data)) {
+                            image = itemUtil.getEssentiaIcon(data)
+                        } else if (isShowLiquidImage && itemUtil.isFluid(data)) {
                             image = itemUtil.getFluidIcon(data)
                         } else {
                             image = itemUtil.getItemIcon(item_)

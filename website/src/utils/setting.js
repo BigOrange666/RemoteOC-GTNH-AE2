@@ -19,7 +19,7 @@ function Setting() {
             name: '数据文件版本',
             field: 'assetVersion',
             type: 'input',
-            placeholder: `默认 ${DEFAULT_ASSET_VERSION}；也可填写 GTNH280`,
+            placeholder: `默认 ${DEFAULT_ASSET_VERSION}；也可填写 GTNH292`,
             defaultValue: DEFAULT_ASSET_VERSION,
             // 数据文件命名规则固定为 items_GTNH<key>.json / fluids_GTNH<key>.json
             validate: (value) => resolveAssetVersion(value).error,
@@ -30,7 +30,7 @@ function Setting() {
                 const suffix = resolved.mode === 'default' ? '（默认值）' : '';
                 return `将请求 items_GTNH${resolved.key}.json / fluids_GTNH${resolved.key}.json${suffix}；开启压缩后为 .json.gz`;
             },
-            tooltip: "按 GTNH 版本号（如 2.8.0 -> GTNH280）或直接填写文件名中的 key（如 GTNH280）定位数据文件<br/>仓库内置数据仍为 GTNH 2.8.0；填写其他版本时需自行提供对应文件，否则会加载失败",
+            tooltip: "按 GTNH 版本号（如 2.9.2 -> GTNH292）或直接填写文件名中的 key（如 GTNH292）定位数据文件<br/>仓库内置 2.9.2 与 2.8.0 数据；填写其他版本时需自行提供对应文件，否则会加载失败",
         },
     ];
 }

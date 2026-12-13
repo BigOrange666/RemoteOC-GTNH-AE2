@@ -145,11 +145,12 @@ const itemUtil = {
         return DEFAULT_ICON;
     },
 
+    // 源质贴图本身是灰度遮罩，游戏运行时用 aspect 颜色染色；这里使用预着色的静态图标。
+    // 图标内容变更时递增 v，绕过浏览器对 png 的长期缓存。
     getEssentiaIcon: (data) => {
         const tag = data && data.name ? String(data.name).toLowerCase() : "";
-        if (!tag) return "img/essentia/_unknown.png";
-        const safe = tag.replace(/[^a-z0-9_.-]/g, "_");
-        return "img/essentia/" + safe + ".png";
+        const file = tag ? tag.replace(/[^a-z0-9_.-]/g, "_") : "_unknown";
+        return "img/essentia/" + file + ".png?v=2";
     },
 
     getFluidIcon: (data) => {

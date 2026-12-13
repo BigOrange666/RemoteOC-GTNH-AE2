@@ -150,7 +150,7 @@ const itemUtil = {
     getEssentiaIcon: (data) => {
         const tag = data && data.name ? String(data.name).toLowerCase() : "";
         const file = tag ? tag.replace(/[^a-z0-9_.-]/g, "_") : "_unknown";
-        return "img/essentia/" + file + ".png?v=3";
+        return "img/essentia/" + file + ".png?v=4";
     },
 
     getFluidIcon: (data) => {

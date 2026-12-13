@@ -15,3 +15,7 @@ html, body {
     height: 100%;
     width: 100%;
 }
+/* 源质图标是 32px 像素画，按 48px 显示时用最近邻采样，避免平滑插值发糊 */
+img[src*="img/essentia/"] {
+    image-rendering: pixelated;
+}
